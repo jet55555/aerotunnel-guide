@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AeroTunnel 产品图文使用教程与 FAQ：GPU 本机/网关模式、纳入网关、单卡超频、只读排查、矿工实例与超频预设，随版本自动更新。">
+  <title>AeroTunnel 使用指南 · 图文教程与 FAQ</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235fe0c0'/%3E%3Crect x='14' y='18' width='36' height='8' rx='4' fill='%2308222b'/%3E%3Crect x='14' y='38' width='36' height='8' rx='4' fill='%2308222b' opacity='.7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="site-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <b>AeroTunnel</b>
+        <span>产品使用指南 · 图文教程</span>
+      </div>
+    </div>
+    <div class="nav-title">开始</div>
+    <nav class="nav" id="nav">
+      <a href="#overview"><span class="dot"></span>产品概览</a>
+      <a href="#upgrade"><span class="dot"></span>快速开始与升级</a>
+      <a href="#permissions"><span class="dot"></span>管理员权限与计划任务</a>
+      <a href="#modes"><span class="dot"></span>GPU 两种模式</a>
+      <a href="#gateway"><span class="dot"></span>把 GPU 纳入网关</a>
+    </nav>
+    <div class="nav-title">GPU 管理</div>
+    <nav class="nav">
+      <a href="#gpu-tuning"><span class="dot"></span>列表与单卡超频</a>
+      <a href="#readonly"><span class="dot"></span>本机 GPU 只读排查</a>
+      <a href="#miner"><span class="dot"></span>矿工实例管理</a>
+      <a href="#presets"><span class="dot"></span>矿工参数超频预设</a>
+    </nav>
+    <div class="nav-title">进阶与排障</div>
+    <nav class="nav">
+      <a href="#server"><span class="dot"></span>服务端、分账与安全</a>
+      <a href="#faq"><span class="dot"></span>FAQ 常见问题</a>
+      <a href="#changelog"><span class="dot"></span>更新日志与自动更新</a>
+    </nav>
+    <div class="sidebar-foot">
+      <b id="sideVersion">AeroTunnel</b><br>
+      文档更新：<span id="sideUpdated">—</span><br>
+      自动同步自版本号与 CHANGELOG<br>
+      <a href="#faq">跳到 FAQ →</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="打开目录">☰ 目录</button>
+      <div class="version-pill"><i></i><span id="topVersion">v…</span>&nbsp;测试版图文指南</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="切换浅色/深色主题">◐ <span class="label">主题</span></button>
+        <a class="icon-btn" href="#faq" style="display:inline-flex;align-items:center;text-decoration:none">FAQ</a>
+      </div>
+    </header>
+
+    <section class="hero" id="top">
+      <div class="hero-kicker">AEROTUNNEL PRODUCT GUIDE</div>
+      <h1>AeroTunnel 使用指南</h1>
+      <p class="lead">从客户端一行升级、管理员权限，到 GPU 本机/网关模式、纳入网关、单卡超频、矿工参数预设与故障排查 —— 一份持续跟随版本自动更新的图文教程与 FAQ。</p>
+      <div class="hero-meta">
+        <span class="hero-badge">当前文档版本：<b data-guide-version>v…</b></span>
+        <span class="hero-badge">更新日期：<span data-guide-updated>—</span></span>
+        <span class="hero-badge">FAQ：<b id="heroFaqCount">0</b> 条</span>
+        <span class="hero-badge">预设型号：<b id="heroPresetCount">0</b> 款</span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#upgrade">开始阅读 ↓</a>
+        <a class="btn" href="#faq">搜索 FAQ</a>
+        <a class="btn" href="#changelog">版本更新日志</a>
+      </div>
+      <div class="copy-row">
+        <pre><code id="heroUpdateCmd">irm 'https://45.197.150.11/aerotunnel/test/update.ps1' | iex</code></pre>
+        <button class="copy-btn" type="button" data-copy-target="heroUpdateCmd">复制升级命令</button>
+      </div>
+    </section>
+
+    <!-- 1. 概览 -->
+    <section class="section" id="overview">
+      <div class="section-head">
+        <div>
+          <h2>1. 产品概览</h2>
+          <p>三端协作：服务端负责转发与管理，客户端负责站点隧道与 GPU 网关，GPU Agent 负责本机显卡</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4><span class="tag blue">服务端</span> 公网 VPS</h4>
+          <p>矿池转发规则、管理后台、GPU/ASIC 群控、任务审计。部署在自有 VPS，管理后台与隧道端口不要暴露给不可信网络。</p>
+        </div>
+        <div class="mini-card">
+          <h4><span class="tag ok">客户端</span> 矿场主机 / 软路由</h4>
+          <p>本地控制台 <code>127.0.0.1:43000</code>，管理隧道、ASIC 群控与 GPU 管理；可作为 GPU 网关管理局域网 GPU 主机。</p>
+        </div>
+        <div class="mini-card">
+          <h4><span class="tag warn">GPU Agent</span> Windows 显卡机</h4>
+          <p>独立 <code>aerotunnel-gpu-agent.exe</code> 或内嵌客户端。负责 GPU 遥测、矿工进程启停、单卡调参、局域网 HMAC 配对（默认 43600）。</p>
+        </div>
+      </div>
+      <div class="notice info" style="margin-top:12px">
+        <b>数据流：</b>矿机 → 服务端规则监听 / 客户端本地端口 → 加密隧道（ATTP/Mux）→ 上游矿池；GPU 群控则走「GPU 主机 Agent ⇄ 局域网网关 ⇄ 加密 Mux ⇄ 服务端」。纯 Go 标准库实现，零第三方依赖。
+      </div>
+      <div class="grid-2" style="margin-top:12px">
+        <div class="mini-card">
+          <h4>🚀 新机器快速上手</h4>
+          <p>升级到测试版 → 确认最高权限计划任务 → 打开 <code>http://127.0.0.1:43000/</code> → GPU 管理 → 启用本机 GPU 主机 → 配置矿工实例。</p>
+          <p style="margin-top:8px"><a href="#upgrade">查看升级步骤 →</a></p>
+        </div>
+        <div class="mini-card">
+          <h4>🧭 遇到问题先看这里</h4>
+          <p>本机 GPU 提示只读、调参项不支持、矿工外部启动、启动失败、分账比例疑问等，已在「<a href="#faq">FAQ 常见问题</a>」按分类整理并支持搜索。</p>
+          <p style="margin-top:8px"><a href="#faq">搜索 FAQ →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 升级 -->
+    <section class="section" id="upgrade">
+      <div class="section-head">
+        <div>
+          <h2>2. 快速开始与一行升级</h2>
+          <p>测试更新通道：<code>https://45.197.150.11/aerotunnel/test/latest.json</code>（HTTP 备用 <code>latest-http.json</code>）</p>
+        </div>
+      </div>
+      <div class="card">
+        <ol class="steps">
+          <li><b>打开客户端目录的 PowerShell</b>（管理员或普通用户均可；权限不足时会弹 UAC）。<br><code>cd '你的客户端目录'</code></li>
+          <li><b>执行一行更新命令</b>，脚本会自动定位目录、校验 SHA-256、备份旧 exe、替换并重启：
+            <div class="copy-row"><pre><code>irm 'https://45.197.150.11/aerotunnel/test/update.ps1' | iex</code></pre><button class="copy-btn" type="button" data-copy-btn>复制</button></div>
+            如果不在客户端目录，可先指定：<code>$env:AEROTUNNEL_DIR='D:\下载\VPN\AeroTunnel-Client-Windows-x64-v2.0.3'</code>
+          </li>
+          <li><b>浏览器 Ctrl+F5 强制刷新</b>；升级会短暂重启客户端，几分钟内隧道/网关会恢复，不会修改 <code>data\</code>。</li>
+          <li><b>验证版本</b>：
+            <div class="copy-row"><pre><code>Invoke-RestMethod http://127.0.0.1:43000/api/status | Select-Object version</code></pre><button class="copy-btn" type="button" data-copy-btn>复制</button></div>
+          </li>
+        </ol>
+        <div class="notice info" style="margin-top:12px">
+          <b>回滚：</b>升级前脚本自动保留 <code>aerotunnel-client.exe.bak-时间戳</code>。需要回滚时在客户端目录执行：
+          <div class="copy-row"><pre><code>$env:AEROTUNNEL_ROLLBACK='1'
+irm 'https://45.197.150.11/aerotunnel/test/update.ps1' | iex</code></pre><button class="copy-btn" type="button" data-copy-btn>复制</button></div>
+        </div>
+        <div class="notice">
+          <b>注意：</b>测试通道仅用于测试机；正式发布通道仍以官方 Release / 服务端正式镜像 <code>latest.json</code> 为准。服务端升级/回滚由运维执行，升级前必须备份旧二进制与 <code>data\</code> 目录。
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 权限 -->
+    <section class="section" id="permissions">
+      <div class="section-head">
+        <div>
+          <h2>3. 管理员权限与计划任务</h2>
+          <p>GPU 功耗墙、风扇、锁频等 NVML 写入需要 Windows 管理员权限</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;font-size:15px">为什么要「最高权限运行」</h3>
+          <p style="color:var(--text-2);margin-top:0">客户端由计划任务 <code>AeroTunnelClient</code> 启动。若任务不是 <code>Highest</code>（或根本没有任务、是手工双击启动），NVML 写入会报「权限不足」；旧版更新脚本也不会自动重启。</p>
+          <ul style="color:var(--text-2);padding-left:20px;margin:8px 0 0">
+            <li><b>安装脚本</b> <code>install-client-windows.ps1</code> 默认创建 <code>Highest</code> 任务；</li>
+            <li><b>v2.1.7+ 更新脚本</b>检测任务缺失或非最高权限时，会自动请求 UAC 创建/修正任务；</li>
+            <li><b>v2.1.2+</b> 修复了无任务时升级后不自动重启客户端的问题。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;font-size:15px">验证与手工修复</h3>
+          <div class="copy-row"><pre><code>(Get-ScheduledTask -TaskName 'AeroTunnelClient').Principal |
+  Select-Object UserId, RunLevel, LogonType</code></pre><button class="copy-btn" type="button" data-copy-btn>复制</button></div>
+          <p style="color:var(--text-2)">输出 <code>RunLevel = Highest</code> 即正常。手工修复：<code>Win+R</code> → <code>taskschd.msc</code> → 任务计划程序库 → <code>AeroTunnelClient</code> → 右键属性 → 勾选「使用最高权限运行」→ 重启客户端。</p>
+          <p style="color:var(--text-2);margin-bottom:0">也可以直接重新执行新版 <code>update.ps1</code> 或 <code>install-client-windows.ps1</code> 自动创建任务。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 模式 -->
+    <section class="section" id="modes">
+      <div class="section-head">
+        <div>
+          <h2>4. GPU 两种模式</h2>
+          <p>右上角模式徽标和列表状态条会明确区分：GPU 本机模式 / GPU 网关模式</p>
+        </div>
+      </div>
+      <div class="card">
+        <figure class="shot">
+          <img src="assets/mode-badges.png" alt="GPU 本机模式与网关模式徽标示意" loading="lazy">
+          <figcaption>模式徽标与状态条：蓝色 = 本机模式；绿色 = 网关在线；黄色 = 网关暂停；灰色 = 网关未纳管服务端。</figcaption>
+        </figure>
+        <div class="grid-2" style="margin-top:14px">
+          <div class="mini-card">
+            <h4><span class="mode-dot local"></span>GPU 本机模式（蓝色）</h4>
+            <p>未纳管服务端、没有远端局域网主机、本机有 GPU/矿工节点。适合单机本地管理或作为被局域网网关配对的 GPU 主机。列表直接显示本机显卡和矿工实例。</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="mode-dot online"></span>GPU 网关模式 · 在线（绿色）</h4>
+            <p>已用 <code>gct_</code> 接入码纳管服务端且网关启用。主列表显示局域网 GPU 主机，点击「管理」进入主机详情后逐卡管理。</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="mode-dot paused"></span>GPU 网关模式 · 已暂停（黄色）</h4>
+            <p>已纳管服务端但网关开关关闭，临时停止服务端同步与远程任务执行；本机/局域网管理仍可用。</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="mode-dot unenrolled"></span>GPU 网关模式 · 未纳管服务端（灰色）</h4>
+            <p>有局域网 GPU 主机但未接入服务端，只做局域网管理。「未纳管」只影响服务端远程控制，不影响本地使用。</p>
+          </div>
+        </div>
+        <div class="notice info" style="margin-top:12px">
+          <b>提示：</b>纯网关 VM 机器没有本机矿工实例，因此「矿工参数超频预设」模块只在有本机矿工实例的 GPU 主机客户端（网关与节点设置）中显示。
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 网关 -->
+    <section class="section" id="gateway">
+      <div class="section-head">
+        <div>
+          <h2>5. 把 GPU 纳入网关</h2>
+          <p>分清两个方向：GPU 主机 ⇄ 局域网网关配对；网关 ⇄ 服务端纳管</p>
+        </div>
+      </div>
+      <div class="card">
+        <figure class="shot">
+          <img src="assets/gateway-mode.png" alt="GPU 网关模式界面示意" loading="lazy">
+          <figcaption>GPU 网关模式：管理多台局域网 GPU 主机，并可将状态与调参任务同步到服务端。</figcaption>
+        </figure>
+      </div>
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card">
+          <h3 style="margin-top:0;font-size:15px">A. GPU 主机配对到局域网网关（例如 VM 管理 joesco189）</h3>
+          <p style="color:var(--text-2);margin-top:0"><b>在 GPU 主机端：</b></p>
+          <ol class="steps">
+            <li>打开 <code>http://127.0.0.1:43000/</code> → <b>GPU 管理 → 网关与节点设置</b>。</li>
+            <li>在「本机 GPU 主机（内嵌 Agent）」勾选 <b>启用本机 GPU 主机</b>，局域网监听保持 <code>0.0.0.0:43600</code>，点 <b>保存本机配置</b>。</li>
+            <li>放行 Windows 防火墙 TCP <code>43600</code>，确保与网关机在同一局域网。</li>
+          </ol>
+          <p style="color:var(--text-2)"><b>在网关机端（VM）：</b></p>
+          <ol class="steps">
+            <li>客户端 → <b>GPU 管理 → GPU 矿机列表</b>，点 <b>◎ 扫描 GPU 主机</b> 或 <b>＋ 手动添加</b> 输入 <code>主机IP:43600</code> 与主机共享令牌。</li>
+            <li>自动配对时，在 GPU 主机端 <b>待确认配对请求</b> 点「允许」；也可以提前点 <b>开启 2 分钟配对窗口</b> 免确认。</li>
+            <li>配对成功后，网关 GPU 矿机列表会出现该主机及显卡。</li>
+          </ol>
+          <div class="notice info" style="margin-top:10px">GPU 主机端不需要填服务端接入码；它只负责被局域网网关配对。</div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;font-size:15px">B. 把网关机本身纳入服务端</h3>
+          <div class="notice">「已纳入网关」不等于已开调参开关，也不等于网关已纳管服务端。两者要分别确认。</div>
+          <ol class="steps">
+            <li>服务端管理后台 → <b>矿场管理 → Windows GPU 主机 → 网关与模板</b>，生成一次性 GPU 网关接入码 <code>gct_...</code>。</li>
+            <li>打开<b>网关机</b>客户端 → <b>GPU 管理 → 网关与节点设置</b>。</li>
+            <li>若显示「接入服务端 或 配置矿池模板」，点它展开。</li>
+            <li>粘贴 <code>gct_...</code> → 点 <b>纳管 GPU 网关</b>。</li>
+            <li>打开 <b>启用 GPU 网关</b> 开关，服务端即可看到网关和下挂 GPU 主机。</li>
+          </ol>
+          <p style="color:var(--text-2);margin-bottom:6px">如果在 GPU 主机本机放行 43600 防火墙：</p>
+          <div class="copy-row"><pre><code>New-NetFirewallRule -DisplayName "AeroTunnel GPU Agent" `
+  -Direction Inbound -Protocol TCP -LocalPort 43600 -Action Allow</code></pre><button class="copy-btn" type="button" data-copy-btn>复制</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 单卡超频 -->
+    <section class="section" id="gpu-tuning">
+      <div class="section-head">
+        <div>
+          <h2>6. GPU 列表与单卡超频</h2>
+          <p>v2.1.9 起入口收敛：工具栏文字入口 + 行末轻量操作，取消勾选框与浏览器 confirm，保留静态提示</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="img-grid">
+          <figure class="shot">
+            <img src="assets/mode-local-list.png" alt="本机 GPU 列表与单卡超频入口" loading="lazy">
+            <figcaption>本机 GPU 工作台：逐卡列表、每行「超频 / 恢复默认」，工具栏有「单卡超频」文字入口。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/oc-drawer.png" alt="单卡超频抽屉" loading="lazy">
+            <figcaption>单卡超频抽屉：功耗墙、风扇、核心/显存偏移与锁频；不适用的项显示「当前工具不支持」并禁用。</figcaption>
+          </figure>
+        </div>
+        <div class="grid-2" style="margin-top:14px">
+          <div class="mini-card">
+            <h4>入口在哪里</h4>
+            <p><b>本机模式：</b>GPU 列表工具栏「单卡超频」，或每张卡行末「超频 / 恢复默认」。<br><b>网关模式：</b>GPU 矿机列表点击主机「管理」→ 主机详情逐卡列表行末「超频」。<br><b>服务端：</b>矿场管理 → Windows GPU 主机 → 选择主机 → 逐卡功耗/风扇/偏移与任务审计。</p>
+          </div>
+          <div class="mini-card">
+            <h4>交互与安全</h4>
+            <p>v2.1.9 起不再要求勾选风险复选框，也不弹浏览器 <code>confirm</code>；抽屉底部静态提示「超频/调功耗可能影响稳定性，应用失败会自动恢复基线」。提交请求仍携带 <code>acknowledge_risk: true</code>，后端门禁与权限校验不变。</p>
+          </div>
+        </div>
+
+        <h3 style="font-size:15px;margin:20px 0 8px">能力支持与不支持的原因</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>调参项</th><th>作用</th><th>依赖接口</th><th>常见限制</th></tr></thead>
+            <tbody>
+              <tr><td>功耗墙（W）</td><td>限制显卡最大功耗，降低发热与电费</td><td>NVML / nvidia-smi</td><td>最通用；失败自动回滚</td></tr>
+              <tr><td>风扇策略</td><td>自动 / 手动百分比</td><td>NVML 风扇控制</td><td>部分消费卡/驱动仅部分支持</td></tr>
+              <tr><td>核心频率偏移 / 显存频率偏移</td><td>在默认曲线上加偏移（MHz）</td><td>NVML VF offset 接口</td><td>RTX 20 系（如 2060）+ 部分驱动不提供，界面禁用</td></tr>
+              <tr><td>核心锁频 / 显存锁频</td><td>固定频率（MHz）</td><td>NVML locked clocks</td><td>显存锁频在 RTX 2060 返回 <code>NOT_SUPPORTED</code>；v2.1.8 起自动隐藏不支持项</td></tr>
+              <tr><td>电压偏移</td><td>调整核心电压曲线</td><td>消费级 NVML 支持有限</td><td>当前版本不提供</td></tr>
+              <tr><td>AMD 显卡</td><td>—</td><td>—</td><td>当前以只读 / 不支持提示为主</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid-3" style="margin-top:12px">
+          <div class="mini-card">
+            <h4><span class="tag warn">回滚</span></h4>
+            <p>应用失败或回读不一致自动恢复调参前基线。v2.1.8 起回滚忽略不支持的锁频/风扇复位，不再误报「恢复基线失败」。</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="tag danger">权限不足</span></h4>
+            <p>确认客户端/计划任务最高权限运行；或右键 exe 以管理员身份启动，修复后重启客户端。</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="tag blue">白名单</span></h4>
+            <p>v2.1.5 起 <code>allowed_devices</code> 留空表示不限制设备；显式非空白名单仍严格校验。</p>
+          </div>
+        </div>
+        <figure class="shot" style="max-width:520px;margin-top:14px">
+          <img src="assets/mobile-list.png" alt="移动端 GPU 列表适配" loading="lazy">
+          <figcaption>移动端 390×844 适配：横向不溢出，列表和操作按钮可直接点按。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 7. 只读排查 -->
+    <section class="section" id="readonly">
+      <div class="section-head">
+        <div>
+          <h2>7. 本机 GPU 只读排查</h2>
+          <p>「当前为只读」通常不是显卡问题，而是两层调参开关没有同时打开</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>两层开关</h4>
+            <p style="margin-bottom:8px"><b>① 本机 GPU 主机的「允许本机调参」</b>：保存在 <code>data\gpu-agent.json</code> 的 <code>allow_tuning</code>。</p>
+            <p><b>② 客户端网关级的「允许 GPU 调参」</b>：保存在 <code>data\client-config.json</code> 的 <code>gpu_allow_tuning</code>。旧版纯本机模式下这个开关藏在折叠区里且默认关闭，导致界面误判只读。</p>
+          </div>
+          <div class="mini-card">
+            <h4>v2.1.10 修复行为</h4>
+            <ul style="margin:6px 0 0;padding-left:20px;color:var(--text-2)">
+              <li>纯本机模式下开启「允许本机调参」后，自动同步开启网关级「允许 GPU 调参」；</li>
+              <li>保存本机 GPU 配置时同步两处门禁；</li>
+              <li>已有节点已允许调参但网关未开的，刷新页面后自动补开；</li>
+              <li>只读提示会写明具体原因。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>新版只读提示</th><th>含义</th><th>处理</th></tr></thead>
+            <tbody>
+              <tr><td>主机当前离线</td><td>网关/Agent 未上报或网络不通</td><td>检查客户端进程、43600 端口、防火墙和配对令牌；等待下一轮轮询（10 秒~1 分钟）</td></tr>
+              <tr><td>网关尚未开启「允许 GPU 调参」</td><td>网关级 <code>gpu_allow_tuning=false</code></td><td>升级 v2.1.10 自动同步；或展开「接入服务端 或 配置矿池模板」手动打开并保存刷新</td></tr>
+              <tr><td>Agent 未开启本地调参或驱动不支持</td><td><code>allow_tuning=false</code> 或 NVML 不支持调参</td><td>在「本机 GPU 主机」勾选「允许本机调参」并保存；检查驱动与管理员权限</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="notice info" style="margin-top:12px">
+          <b>手工开启方式（旧版或临时）：</b>客户端 → GPU 管理 → 网关与节点设置 → 点击顶部「接入服务端 或 配置矿池模板」展开 → 打开「允许 GPU 调参」→ 保存并刷新页面。
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. 矿工实例 -->
+    <section class="section" id="miner">
+      <div class="section-head">
+        <div>
+          <h2>8. 矿工实例管理</h2>
+          <p>在「网关与节点设置 → 本机 GPU 主机（内嵌 Agent）与矿工实例」添加或编辑实例</p>
+        </div>
+      </div>
+      <div class="card">
+        <figure class="shot">
+          <img src="assets/miner-preset.png" alt="矿工实例编辑抽屉与 SRBMiner-MULTI 超频预设" loading="lazy">
+          <figcaption>编辑矿工实例抽屉：基础路径/参数/算力接口 + v2.1.9 矿工参数超频预设（自动识别显卡型号与档位，一键填入启动参数）。</figcaption>
+        </figure>
+        <div class="grid-2" style="margin-top:14px">
+          <div class="mini-card">
+            <h4>实例配置字段</h4>
+            <ul style="margin:6px 0 0;padding-left:20px;color:var(--text-2)">
+              <li><b>矿工 ID</b>：如 <code>SRB</code>；</li>
+              <li><b>挖矿软件</b>：SRBMiner-MULTI、XMRig 等；</li>
+              <li><b>可执行程序绝对路径</b>：必填且必须真实存在；</li>
+              <li><b>工作目录</b>：可留空，默认 exe 所在目录；</li>
+              <li><b>启动参数</b>：空格或换行分隔，含空格路径加引号；</li>
+              <li><b>算力摘要接口</b>：可留空自动推导，如 <code>http://127.0.0.1:21550</code>。</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>启动 / 停止 / 重启</h4>
+            <p>本机模式在列表工具栏提供启动/停止/重启；网关模式在主机详情弹窗内操作。启动失败会返回具体底层原因（v2.1.4）。</p>
+            <p style="margin-top:8px"><b>v2.1.6：</b>Agent 在 <code>gpu-agent-state.json</code> 持久化自己启动的矿工 PID，客户端重启/更新后可重新接管，不会误报外部进程。</p>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:12px">
+          <div class="mini-card">
+            <h4><span class="tag warn">常见报错</span>「矿工由外部启动，Agent 无法安全停止」</h4>
+            <p style="margin-bottom:6px">原因：当前运行的矿工不是这次 Agent 启动的——手动 bat/命令行启动过，或升级/重启客户端时旧矿工仍在运行。管理员 PowerShell 处理：</p>
+            <div class="copy-row"><pre><code>Get-Process SRBMiner-MULTI -ErrorAction SilentlyContinue | Stop-Process -Force
+# 或
+taskkill /F /IM SRBMiner-MULTI.exe /T</code></pre><button class="copy-btn" type="button" data-copy-btn>复制</button></div>
+            <p style="margin-top:8px">关闭手动启动的 bat 窗口，确认无残留后从客户端/网关重新点「启动矿工」。</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="tag danger">常见报错</span>启动矿工失败 / exe 被杀</h4>
+            <ol style="margin:6px 0 0;padding-left:20px;color:var(--text-2)">
+              <li><code>Test-Path '矿工路径\SRBMiner-MULTI.exe'</code> 确认程序存在；</li>
+              <li>在 Windows 安全中心「保护历史记录」或杀毒隔离区恢复文件；</li>
+              <li>把矿工目录和客户端目录加入排除项/信任区；</li>
+              <li>手动运行同一 exe 验证依赖与参数；</li>
+              <li>确认无残留进程后再从 Agent 启动。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. 预设 -->
+    <section class="section" id="presets">
+      <div class="section-head">
+        <div>
+          <h2>9. 矿工参数超频预设</h2>
+          <p>当 NVML 不支持核心/显存偏移时，可改用 SRBMiner-MULTI 启动参数超频；保存后必须重启矿工生效</p>
+        </div>
+      </div>
+      <div class="card">
+        <figure class="shot">
+          <img src="assets/presets-matrix.png" alt="矿工参数超频预设与显卡档位矩阵" loading="lazy">
+          <figcaption>预设生成逻辑：识别本机显卡型号 → 选择档位 → 实时预览 → 幂等替换启动参数中的 <code>--gpu-*</code> 片段，不破坏矿池/钱包/API 参数。</figcaption>
+        </figure>
+        <div class="grid-2" style="margin-top:14px">
+          <div class="mini-card">
+            <h4>SRBMiner-MULTI 常用参数（Windows）</h4>
+            <ul style="margin:6px 0 0;padding-left:20px;color:var(--text-2)">
+              <li><code>--gpu-cclock &lt;MHz&gt;</code> 锁定核心频率</li>
+              <li><code>--gpu-mclock &lt;MHz&gt;</code> 锁定显存频率</li>
+              <li><code>--gpu-coffset &lt;MHz&gt;</code> 核心偏移（NVIDIA）</li>
+              <li><code>--gpu-moffset &lt;MHz&gt;</code> 显存偏移（NVIDIA）</li>
+              <li><code>--gpu-plimit &lt;W&gt;</code> 功耗上限（瓦特）</li>
+              <li><code>--gpu-fan &lt;%&gt;</code> 固定风扇百分比</li>
+              <li><code>--gpu-reset-oc</code> 启动/退出恢复默认</li>
+              <li>多卡用 <code>--gpu-id 0,1,...</code>；跳过值：频率/偏移 <code>-9999</code>、功耗 <code>0</code>、风扇 <code>-1</code></li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>使用注意事项</h4>
+            <ul style="margin:6px 0 0;padding-left:20px;color:var(--text-2)">
+              <li><b>XMRig 不能用</b>：界面会置灰并提示；当前预设只生成 SRBMiner-MULTI 参数。</li>
+              <li><b>不要叠加</b>：不要与驱动层单卡超频、Afterburner 同时对同一张卡重复设置。</li>
+              <li><b>切换前</b>先「恢复默认基线」并重启矿工。</li>
+              <li><b>逐级测试</b>：先静音低功耗，观察 10–15 分钟无无效份额且温度 &lt; 70°C 再考虑上调。</li>
+              <li>预设仅为保守参考，受显卡体质、显存颗粒、驱动和算法影响。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="notice" style="margin-top:12px">
+          <b>注意：</b>表格为 SRBMiner-MULTI Windows 保守参考预设，不是保证值；出现无效份额、掉卡、花屏或高温请立即降档或恢复 <code>--gpu-reset-oc</code>。
+        </div>
+        <div id="presetCards" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- 10. 服务端与分账 -->
+    <section class="section" id="server">
+      <div class="section-head">
+        <div>
+          <h2>10. 服务端、分账与安全</h2>
+          <p>服务端集中管理与本地高频调参的分工，以及分账比例口径</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;font-size:15px">服务端 vs 本地调参</h3>
+          <p style="color:var(--text-2);margin-top:0">服务端「矿场管理 → Windows GPU 主机」支持集中查看、批量/单卡调参、预检、风险确认、任务审计与一行参数下发；高频单卡调参优先使用 GPU 主机/网关本地控制台。</p>
+          <p style="color:var(--text-2)">服务端远程下发需要：网关在线 + 网关允许调参 + 目标主机 Agent 允许本地调参 + 服务端风险/维护窗口策略允许。</p>
+          <h3 style="font-size:15px;margin:18px 0 8px">分账比例怎么理解</h3>
+          <p style="color:var(--text-2);margin-top:0">分账按时间片执行，小比例通过时间信用银行跨周期累计，长期平均等于后台设定。日志里的 <code>dur=2.4s cycle=5m0s</code> 是最小可切换窗口与并发调度后的单窗口时长，不等于长期最终比例。</p>
+          <p style="color:var(--text-2);margin-bottom:0">排查时核对规则的 <code>fee_wallets</code>（<code>percent</code>）与 <code>fee_cycle_sec</code>，并查看服务端日志 <code>[fee] 分账窗口开始 rule=... dur=... cycle=...</code>；未配置自定义 <code>fee_wallets</code> 的规则仅走内置服务费（约 0.2%，以内置配置与日志为准）。</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;font-size:15px">默认地址与端口</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>项目</th><th>默认值</th></tr></thead>
+              <tbody>
+                <tr><td>客户端本地控制台</td><td><code>http://127.0.0.1:43000/</code></td></tr>
+                <tr><td>GPU Agent / 内嵌本机节点</td><td><code>0.0.0.0:43600</code>（局域网 HMAC + AES-GCM）</td></tr>
+                <tr><td>GPU 网关远控通道</td><td>加密 Mux Target 0</td></tr>
+                <tr><td>测试更新通道</td><td><code>https://45.197.150.11/aerotunnel/test/latest.json</code></td></tr>
+                <tr><td>正式通道</td><td>官方 Release / 服务端正式镜像 <code>latest.json</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 style="font-size:15px;margin:18px 0 8px">安全与数据红线</h3>
+          <ul style="margin:0;padding-left:20px;color:var(--text-2)">
+            <li><code>data\</code> 保存配置、配对令牌、模板凭据、日志与状态；升级/重启客户端<b>绝不要删除或覆盖</b>。</li>
+            <li>钱包、矿池密码、主机令牌只保存在本机 <code>data\</code>，请勿把 <code>data\</code>、<code>server-config.json</code>、<code>1.txt</code> 发到外部聊天/云盘。</li>
+            <li>不要把 GPU Agent 端口 <code>43600</code> 或管理后台端口暴露到公网，仅在受信任局域网/隧道内使用。</li>
+            <li>功耗墙/调参/主机重启属于高风险操作，确认门禁与目标主机状态；测试完可关闭高风险开关。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. FAQ -->
+    <section class="section" id="faq">
+      <div class="section-head">
+        <div>
+          <h2>11. FAQ 常见问题</h2>
+          <p>覆盖安装升级、GPU 模式与网关、单卡超频、矿工实例、服务端分账与安全；支持关键词搜索和分类筛选</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="faq-toolbar">
+          <input class="faq-search" id="faqSearch" type="search" placeholder="搜索问题或关键词，例如：只读、显存锁频、外部启动、一行升级…" autocomplete="off">
+          <button class="icon-btn" id="faqExpandAll" type="button">全部展开</button>
+          <button class="icon-btn" id="faqCollapseAll" type="button">全部收起</button>
+        </div>
+        <div class="cat-chips" id="faqCats"></div>
+        <p style="color:var(--muted);font-size:12px;margin:9px 0 10px" id="faqCount">—</p>
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- 12. 更新日志 -->
+    <section class="section" id="changelog">
+      <div class="section-head">
+        <div>
+          <h2>12. 更新日志与自动更新</h2>
+          <p>本页版本号、最新变更与更新日志由脚本从源码 AppVersion 与 CHANGELOG 自动生成</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;font-size:15px">当前版本 <span class="tag ok" data-guide-version>v…</span></h3>
+          <ul class="changelog-list" id="latestChanges"></ul>
+          <div class="notice info" style="margin-top:12px">
+            <b>自动更新机制：</b><code>web-guide/sync-guide.js</code> 读取 <code>cmd/tunnel-client/main.go</code> 的 <code>AppVersion</code> 和 <code>CHANGELOG.md</code>，生成 <code>guide-data.js</code> 并刷新页面引用版本号；工作区 <code>node scripts/verify.js</code> 会自动调用它，因此每次发版校验后本页同步到最新版本号与更新说明。FAQ 与预设内容维护在 <code>web-guide/guide-content.json</code>。
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn" id="checkManifestBtn" type="button">检查测试通道最新版本</button>
+            <span id="manifestResult" style="color:var(--muted);font-size:12px;align-self:center">尚未检查</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;font-size:15px">历史版本更新</h3>
+          <div id="releaseHistory"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>AeroTunnel 产品使用指南 · 版本 <b data-guide-version>v…</b> · 自动同步日期 <span data-guide-updated>—</span></span>
+      <span>纯 Go 标准库 · 零第三方依赖 · <a href="#top">回到顶部 ↑</a></span>
+    </footer>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭大图">×</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="guide-data.js?v=2.1.10"></script>
+<script src="app.js"></script>
+</body>
+</html>
