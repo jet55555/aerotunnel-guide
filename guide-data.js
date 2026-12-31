@@ -2,15 +2,25 @@
 window.AERO_GUIDE_DATA = {
   "product": "AeroTunnel",
   "tagline": "双端加密隧道 · 矿场与 GPU 群控",
-  "version": "2.1.10",
+  "version": "2.1.11",
   "updatedAt": "2026-12-31",
   "generatedFrom": "wt-v2.1.1-clean",
-  "latestTitle": "v2.1.10",
+  "latestTitle": "v2.1.11",
   "latestChanges": [
-    "纯本机 GPU 调参门禁同步：纯本机模式下开启「本机 GPU 主机 → 允许本机调参」后自动同步开启冗余的网关级 GPUAllowTuning 开关，不再出现本机 GPU 页面显示「当前为只读」但本地节点已允许调参的矛盾；保存本机配置时同步两处门禁，只读提示会明确指出具体原因（主机离线 / 网关未开启允许 GPU 调参 / Agent 未开启本地调参或驱动不支持）。",
-    "版本升级：三端 AppVersion、前端静态资源版本与文档统一升至 2.1.10。"
+    "矿工进程接管防丢失（外部启动误报修复）：GPU Agent 校验持久化矿工 PID 改用 Win32 进程 API（OpenProcess / QueryFullProcessImageNameW），不再依赖 tasklist 外部命令；校验结果区分「运行且匹配 / 确认退出或不匹配 / 暂时无法查询」三态，瞬时查询失败时保留接管记录并重试，不再把仍在运行的矿工误判为外部进程并删除 managed_processes 记录；已接管进程的监控协程同样只在确认退出后才清理记录；外部进程报错补充手动结束并重新启动的处理指引。",
+    "回归测试：新增瞬时探测失败不丢记录、watchAdopted 三态容错、Windows 原生 PID/镜像名校验真实进程测试。",
+    "版本升级：三端 AppVersion、前端静态资源版本与文档统一升至 2.1.11。"
   ],
   "releases": [
+    {
+      "title": "v2.1.11",
+      "version": "2.1.11",
+      "bullets": [
+        "矿工进程接管防丢失（外部启动误报修复）：GPU Agent 校验持久化矿工 PID 改用 Win32 进程 API（OpenProcess / QueryFullProcessImageNameW），不再依赖 tasklist 外部命令；校验结果区分「运行且匹配 / 确认退出或不匹配 / 暂时无法查询」三态，瞬时查询失败时保留接管记录并重试，不再把仍在运行的矿工误判为外部进程并删除 managed_processes 记录；已接管进程的监控协程同样只在确认退出后才清理记录；外部进程报错补充手动结束并重新启动的处理指引。",
+        "回归测试：新增瞬时探测失败不丢记录、watchAdopted 三态容错、Windows 原生 PID/镜像名校验真实进程测试。",
+        "版本升级：三端 AppVersion、前端静态资源版本与文档统一升至 2.1.11。"
+      ]
+    },
     {
       "title": "v2.1.10",
       "version": "2.1.10",
@@ -65,15 +75,6 @@ window.AERO_GUIDE_DATA = {
       "bullets": [
         "矿工启动失败可诊断 + 本机模式启停恢复：GPU Agent 启动矿工前显式校验可执行程序与工作目录是否存在/可访问，失败时返回具体底层原因（不再只显示笼统的「启动矿工进程失败」）并写入运行日志；客户端「GPU 本机模式」工具栏补回启动/停止/重启矿工快捷按钮，与网关详情弹窗保持一致。",
         "版本升级：三端 AppVersion、前端静态资源版本与文档统一升至 2.1.4。"
-      ]
-    },
-    {
-      "title": "v2.1.3",
-      "version": "2.1.3",
-      "bullets": [
-        "GPU 模式界面与逐卡热控（客户端 + Windows GPU Agent）：右上角与列表顶部改为醒目的「GPU 本机模式 / GPU 网关模式」模式徽标与状态条（在线/已暂停/未纳管服务端），无模板时隐藏批量栏和详情弹窗的模板控件，纯本机设置页折叠入口改为「接入服务端 或 配置矿池模板」；本机模式直接列出全部显卡，本机与网关模式均支持单卡超频抽屉（核心/显存偏移、功耗墙、风扇策略，独立应用/恢复默认），无权限或离线时只读禁用并保留高风险确认与失败自动回滚。",
-        "Windows NVIDIA 纯 Go NVML 后端：GPU Agent 新增 nvml.dll 系统调用后端（零 CGO、零第三方依赖），补齐逐卡核心/显存偏移、风扇与功耗墙/锁频的读取、应用、回读校验和基线恢复；不支持或缺少 NVML 时自动回退 nvidia-smi；GPUDevice 新增 core_offset_mhz、mem_offset_mhz、fan_mode、oc_state、oc_error、oc_updated_ts（omitempty）并经库存清洗透传；AMD 保持只读/不支持提示，暂不提供电压偏移与开机自动重放。",
-        "版本升级：三端 AppVersion、前端静态资源版本与文档统一升至 2.1.3。"
       ]
     }
   ],

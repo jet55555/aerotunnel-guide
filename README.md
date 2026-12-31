@@ -30,7 +30,7 @@ node sync-guide.js --repo /path/to/AeroTunnel
 
 - 页面在 HTTPS 下会自动核对 `https://45.197.150.11/aerotunnel/test/latest.json` 的测试通道最新版本；也可点击「检查测试通道最新版本」手动核对。
 
-> 当前页面版本为 `v2.1.10`（测试通道版本）。公共 `jet55555/AeroTunnel` 的 `main` 在 v2.1.x 合并推送前仍是 `v2.0.9`，Actions 的防回退保护会等待同步，不会把页面降级。
+> 当前页面版本为 `v2.1.11`（测试通道版本）。公共 `jet55555/AeroTunnel` 的 `main` 在 v2.1.x 合并推送前仍是 `v2.0.9`，Actions 的防回退保护会等待同步，不会把页面降级。
 
 ## 更新 FAQ 或预设
 
