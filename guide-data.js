@@ -4,11 +4,12 @@ window.AERO_GUIDE_DATA = {
   "tagline": "双端加密隧道 · 矿场与 GPU 群控",
   "version": "2.1.11",
   "updatedAt": "2026-12-31",
-  "generatedFrom": "wt-v2.1.1-clean",
+  "generatedFrom": "AeroTunnel",
   "latestTitle": "v2.1.11",
   "latestChanges": [
     "矿工进程接管防丢失（外部启动误报修复）：GPU Agent 校验持久化矿工 PID 改用 Win32 进程 API（OpenProcess / QueryFullProcessImageNameW），不再依赖 tasklist 外部命令；校验结果区分「运行且匹配 / 确认退出或不匹配 / 暂时无法查询」三态，瞬时查询失败时保留接管记录并重试，不再把仍在运行的矿工误判为外部进程并删除 managed_processes 记录；已接管进程的监控协程同样只在确认退出后才清理记录；外部进程报错补充手动结束并重新启动的处理指引。",
     "回归测试：新增瞬时探测失败不丢记录、watchAdopted 三态容错、Windows 原生 PID/镜像名校验真实进程测试。",
+    "跨平台编译修复：将 NVML 后端名称常量移至公共文件，修复非 Windows 平台 go build ./... 失败，保证 CI 双平台通过。",
     "版本升级：三端 AppVersion、前端静态资源版本与文档统一升至 2.1.11。"
   ],
   "releases": [
@@ -18,6 +19,7 @@ window.AERO_GUIDE_DATA = {
       "bullets": [
         "矿工进程接管防丢失（外部启动误报修复）：GPU Agent 校验持久化矿工 PID 改用 Win32 进程 API（OpenProcess / QueryFullProcessImageNameW），不再依赖 tasklist 外部命令；校验结果区分「运行且匹配 / 确认退出或不匹配 / 暂时无法查询」三态，瞬时查询失败时保留接管记录并重试，不再把仍在运行的矿工误判为外部进程并删除 managed_processes 记录；已接管进程的监控协程同样只在确认退出后才清理记录；外部进程报错补充手动结束并重新启动的处理指引。",
         "回归测试：新增瞬时探测失败不丢记录、watchAdopted 三态容错、Windows 原生 PID/镜像名校验真实进程测试。",
+        "跨平台编译修复：将 NVML 后端名称常量移至公共文件，修复非 Windows 平台 go build ./... 失败，保证 CI 双平台通过。",
         "版本升级：三端 AppVersion、前端静态资源版本与文档统一升至 2.1.11。"
       ]
     },
